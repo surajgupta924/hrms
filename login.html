@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - NexusHR Enterprise HRMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-container {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      overflow: hidden;
+    }
+    .login-brand-panel {
+      background: linear-gradient(160deg, #4f46e5 0%, #312e81 100%);
+      color: #ffffff;
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .login-brand-panel h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .login-brand-panel p {
+      color: #e0e7ff;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .feature-list {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #eef2ff;
+    }
+    .feature-item i {
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .login-form-panel {
+      padding: 44px 40px;
+    }
+    .login-form-panel h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .login-subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .login-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 20px;
+      font-size: 13px;
+    }
+    .demo-accounts-box {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+    .demo-accounts-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .demo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .demo-chip {
+      padding: 6px 11px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .demo-chip:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .error-alert {
+      background: var(--danger-bg);
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .login-container {
+        grid-template-columns: 1fr;
+      }
+      .login-brand-panel {
+        display: none;
+      }
+      .login-form-panel {
+        padding: 32px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-brand-panel">
+      <div>
+        <h1><i class="fa-solid fa-layer-group"></i> NexusHR</h1>
+        <p>Enterprise Human Resource Management System. Streamline workforce operations, payroll, recruitment, and performance in one unified platform.</p>
+        <div class="feature-list">
+          <div class="feature-item"><i class="fa-solid fa-users"></i><span>Complete Employee Lifecycle &amp; Org Chart</span></div>
+          <div class="feature-item"><i class="fa-solid fa-calendar-check"></i><span>Smart Attendance, Shifts &amp; Leave Tracking</span></div>
+          <div class="feature-item"><i class="fa-solid fa-money-check-dollar"></i><span>Automated Payroll &amp; Printable Payslips</span></div>
+          <div class="feature-item"><i class="fa-solid fa-briefcase"></i><span>Kanban Recruitment &amp; Task Management</span></div>
+          <div class="feature-item"><i class="fa-solid fa-shield-halved"></i><span>Role-Based Access Control (5 Roles)</span></div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #c7d2fe;">
+        Frontend-Only Enterprise Demo &bull; LocalStorage Persistence
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <h2>Welcome back</h2>
+      <p class="login-subtitle">Sign in to access your NexusHR workspace</p>
+
+      <div id="loginError" class="error-alert"></div>
+
+      <form id="loginForm">
+        <div class="form-group mb-4">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="name@company.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+            <button type="button" id="togglePasswordBtn" class="password-toggle" title="Show/Hide Password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-options">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="rememberMe"> Remember me
+          </label>
+          <a href="#" id="forgotPasswordLink" style="color: var(--primary); font-weight: 600;">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div class="demo-accounts-box">
+        <div class="demo-accounts-title">Quick Demo Login (Click to fill)</div>
+        <div class="demo-chips">
+          <button type="button" class="demo-chip" data-email="admin@hrms.com" data-pass="admin123">Super Admin</button>
+          <button type="button" class="demo-chip" data-email="hr@hrms.com" data-pass="hr123">HR Manager</button>
+          <button type="button" class="demo-chip" data-email="manager@hrms.com" data-pass="manager123">Manager</button>
+          <button type="button" class="demo-chip" data-email="employee@hrms.com" data-pass="employee123">Employee</button>
+          <button type="button" class="demo-chip" data-email="payroll@hrms.com" data-pass="payroll123">Payroll Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-backdrop" id="forgotModal">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3>Reset Password</h3>
+        <button class="modal-close" onclick="document.getElementById('forgotModal').classList.remove('show')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted mb-4">Enter your registered email address and we'll simulate sending a password reset link.</p>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="resetEmail" class="form-control" placeholder="admin@hrms.com">
+        </div>
+        <div id="resetFeedback" class="mt-2 text-sm" style="color: var(--success); display: none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('forgotModal').classList.remove('show')">Cancel</button>
+        <button class="btn btn-primary" id="sendResetBtn">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // If already logged in, redirect to index.html
+    if (Auth.getCurrentUser()) {
+      window.location.href = 'index.html';
+    }
+
+    const emailInput = document.getElementById('loginEmail');
+    const passInput = document.getElementById('loginPassword');
+    const rememberInput = document.getElementById('rememberMe');
+    const errorBox = document.getElementById('loginError');
+
+    // Load remembered email
+    const remembered = localStorage.getItem('hrms_remembered_email');
+    if (remembered) {
+      emailInput.value = remembered;
+      rememberInput.checked = true;
+    }
+
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const type = passInput.type === 'password' ? 'text' : 'password';
+      passInput.type = type;
+      document.querySelector('#togglePasswordBtn i').className = type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+    });
+
+    document.querySelectorAll('.demo-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        emailInput.value = btn.dataset.email;
+        passInput.value = btn.dataset.pass;
+        errorBox.style.display = 'none';
+      });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = Auth.login(emailInput.value.trim(), passInput.value, rememberInput.checked);
+      if (res.success) {
+        window.location.href = 'index.html';
+      } else {
+        errorBox.textContent = res.message;
+        errorBox.style.display = 'block';
+      }
+    });
+
+    document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('forgotModal').classList.add('show');
+    });
+
+    document.getElementById('sendResetBtn').addEventListener('click', () => {
+      const mail = document.getElementById('resetEmail').value.trim();
+      const fb = document.getElementById('resetFeedback');
+      if (!mail) return;
+      fb.textContent = `Demo: Password reset instructions sent to ${mail}.`;
+      fb.style.display = 'block';
+    });
+  </script>
+</body>
+</html>

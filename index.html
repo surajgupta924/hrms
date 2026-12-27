@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusHR - Enterprise Human Resource Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>NexusHR</span>
+        </div>
+        <button class="menu-toggle-btn" id="closeSidebarBtn" style="color: #fff;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <div class="sidebar-search-wrapper">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="navSearchInput" class="sidebar-search-input" placeholder="Search menu...">
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn" id="openSidebarBtn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title-header">
+            <h1 id="topbarTitle">Dashboard</h1>
+            <p id="topbarSubtitle">Welcome to NexusHR Enterprise</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div style="position: relative;">
+            <button class="topbar-action-btn" id="notifBellBtn" title="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-dot hidden" id="notifDot"></span>
+            </button>
+            <div class="dropdown-menu" id="notifDropdown" style="width: 320px;"></div>
+          </div>
+
+          <div class="user-profile-dropdown">
+            <button class="user-profile-trigger" id="userMenuBtn">
+              <div class="user-avatar" id="topbarAvatar">AV</div>
+              <div class="user-info">
+                <div class="user-name" id="topbarUserName">User</div>
+                <div class="user-role" id="topbarUserRole">Role</div>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size: 11px; color: var(--text-muted); margin-left: 4px;"></i>
+            </button>
+            <div class="dropdown-menu" id="userDropdown">
+              <div class="dropdown-item" onclick="App.navigate('selfservice')">
+                <i class="fa-regular fa-user"></i> My Profile &amp; Portal
+              </div>
+              <div class="dropdown-item" onclick="App.navigate('settings')">
+                <i class="fa-solid fa-gear"></i> Settings
+              </div>
+              <div class="dropdown-divider"></div>
+              <div class="dropdown-item" style="color: var(--danger);" onclick="Auth.logout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="content-area" id="mainContent">
+        <!-- Dynamic module content rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Global Modal -->
+  <div class="modal-backdrop" id="globalModal">
+    <div class="modal-dialog" id="globalModalDialog">
+      <div class="modal-header">
+        <h3 id="globalModalTitle">Modal Title</h3>
+        <button class="modal-close" onclick="App.closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="globalModalBody"></div>
+      <div class="modal-footer" id="globalModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/employees.js"></script>
+  <script src="js/departments.js"></script>
+  <script src="js/designations.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/leave.js"></script>
+  <script src="js/recruitment.js"></script>
+  <script src="js/payroll.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/selfservice.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/documents.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/expenses.js"></script>
+  <script src="js/announcements.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
