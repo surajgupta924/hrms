@@ -2,6 +2,10 @@ const PayrollModule = (() => {
   let state = { search: '', status: 'All', page: 1, pageSize: 10 };
 
   function render() {
+    if (!Permissions.guard('payroll', 'view')) return;
+    const canCreate = Permissions.can('payroll', 'create');
+    const canApprove = Permissions.can('payroll', 'approve');
+    const canDelete = Permissions.can('payroll', 'delete');
     const res = Storage.query('payroll', {
       search: state.search,
       searchFields: ['empName', 'empId', 'department', 'month'],
@@ -19,9 +23,9 @@ const PayrollModule = (() => {
           <p>Illustrative demo payroll calculations, salary records, and printable payslips</p>
         </div>
         <div class="module-header-actions">
-          <button class="btn btn-primary" onclick="PayrollModule.openForm()">
+          ${canCreate ? `<button class="btn btn-primary" onclick="PayrollModule.openForm()">
             <i class="fa-solid fa-plus"></i> Generate Payroll
-          </button>
+          </button>` : ''}
         </div>
       </div>
 
@@ -65,8 +69,8 @@ const PayrollModule = (() => {
                   <td>
                     <div class="flex gap-2">
                       <button class="btn btn-sm btn-secondary" onclick="PayrollModule.viewPayslip('${p.id}')"><i class="fa-solid fa-file-invoice"></i> Payslip</button>
-                      ${p.status === 'Pending' ? `<button class="btn btn-sm btn-success" onclick="PayrollModule.markPaid('${p.id}')">Mark Paid</button>` : ''}
-                      <button class="btn-icon delete" onclick="PayrollModule.remove('${p.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                      ${canApprove && p.status === 'Pending' ? `<button class="btn btn-sm btn-success" onclick="PayrollModule.markPaid('${p.id}')">Mark Paid</button>` : ''}
+                      ${canDelete ? `<button class="btn-icon delete" onclick="PayrollModule.remove('${p.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -85,6 +89,7 @@ const PayrollModule = (() => {
   function onPage(p) { state.page = p; render(); }
 
   function openForm() {
+    if (!Permissions.guard('payroll', 'create')) return;
     const emps = Storage.getAll('employees');
     App.openModal({
       title: 'Generate Monthly Payroll',
@@ -151,6 +156,7 @@ const PayrollModule = (() => {
   }
 
   function markPaid(id) {
+    if (!Permissions.guard('payroll', 'approve')) return;
     const p = Storage.update('payroll', id, { status: 'Paid', paidDate: new Date().toISOString().split('T')[0] });
     Storage.addLog('Salary Paid', `Marked ${p.empName} (${p.month}) as Paid`);
     App.toast('Salary marked as Paid');
@@ -206,6 +212,7 @@ const PayrollModule = (() => {
   }
 
   function remove(id) {
+    if (!Permissions.guard('payroll', 'delete')) return;
     App.confirmDialog('Delete Payroll', 'Delete this payroll record?', () => {
       Storage.remove('payroll', id);
       App.toast('Payroll deleted', 'warning');

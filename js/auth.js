@@ -7,15 +7,26 @@ const Auth = (() => {
       id: 'USR-001',
       empId: 'EMP-001',
       name: 'Alexander Vance',
-      email: 'admin@hrms.com',
+      email: 'superadmin@hrms.com',
       password: 'admin123',
-      role: 'Admin',
+      role: 'Super Admin',
       roleLabel: 'Super Admin',
       department: 'Administration',
       avatar: 'AV'
     },
     {
       id: 'USR-002',
+      empId: 'EMP-001',
+      name: 'Victoria Sterling',
+      email: 'admin@hrms.com',
+      password: 'admin123',
+      role: 'Organization Admin',
+      roleLabel: 'Organization Admin',
+      department: 'Administration',
+      avatar: 'VS'
+    },
+    {
+      id: 'USR-003',
       empId: 'EMP-002',
       name: 'Sophia Chen',
       email: 'hr@hrms.com',
@@ -26,18 +37,51 @@ const Auth = (() => {
       avatar: 'SC'
     },
     {
-      id: 'USR-003',
+      id: 'USR-004',
+      empId: 'EMP-006',
+      name: 'Liam Carter',
+      email: 'hrexec@hrms.com',
+      password: 'hrexec123',
+      role: 'HR Executive',
+      roleLabel: 'HR Executive',
+      department: 'HR',
+      avatar: 'LC'
+    },
+    {
+      id: 'USR-005',
       empId: 'EMP-003',
       name: 'Marcus Sterling',
       email: 'manager@hrms.com',
       password: 'manager123',
-      role: 'Manager',
-      roleLabel: 'Engineering Manager',
+      role: 'Department Manager',
+      roleLabel: 'Department Manager',
       department: 'Development',
       avatar: 'MS'
     },
     {
-      id: 'USR-004',
+      id: 'USR-006',
+      empId: 'EMP-007',
+      name: 'Noah Patel',
+      email: 'teamlead@hrms.com',
+      password: 'lead123',
+      role: 'Team Leader',
+      roleLabel: 'Team Leader',
+      department: 'Development',
+      avatar: 'NP'
+    },
+    {
+      id: 'USR-007',
+      empId: 'EMP-005',
+      name: 'David Kim',
+      email: 'payroll@hrms.com',
+      password: 'payroll123',
+      role: 'Accountant / Payroll Officer',
+      roleLabel: 'Payroll Officer',
+      department: 'Finance',
+      avatar: 'DK'
+    },
+    {
+      id: 'USR-008',
       empId: 'EMP-004',
       name: 'Elena Rostova',
       email: 'employee@hrms.com',
@@ -46,42 +90,8 @@ const Auth = (() => {
       roleLabel: 'Software Engineer',
       department: 'Development',
       avatar: 'ER'
-    },
-    {
-      id: 'USR-005',
-      empId: 'EMP-005',
-      name: 'David Kim',
-      email: 'payroll@hrms.com',
-      password: 'payroll123',
-      role: 'Payroll Admin',
-      roleLabel: 'Payroll Administrator',
-      department: 'Finance',
-      avatar: 'DK'
     }
   ];
-
-  const ROLE_PERMISSIONS = {
-    'Admin': [
-      'dashboard', 'employees', 'departments', 'designations', 'attendance',
-      'leave', 'recruitment', 'payroll', 'performance', 'selfservice',
-      'tasks', 'documents', 'assets', 'expenses', 'announcements', 'reports', 'settings'
-    ],
-    'HR Manager': [
-      'dashboard', 'employees', 'departments', 'designations', 'attendance',
-      'leave', 'recruitment', 'performance', 'selfservice', 'documents',
-      'announcements', 'reports'
-    ],
-    'Manager': [
-      'dashboard', 'employees', 'attendance', 'leave', 'performance',
-      'tasks', 'selfservice', 'announcements'
-    ],
-    'Employee': [
-      'selfservice', 'attendance', 'leave', 'tasks', 'documents', 'announcements'
-    ],
-    'Payroll Admin': [
-      'dashboard', 'payroll', 'expenses', 'reports', 'selfservice', 'announcements'
-    ]
-  };
 
   function login(email, password, remember = false) {
     const user = DEMO_USERS.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
@@ -113,16 +123,16 @@ const Auth = (() => {
     }
   }
 
-  function hasPermission(moduleKey) {
-    const user = getCurrentUser();
-    if (!user) return false;
-    const perms = ROLE_PERMISSIONS[user.role] || [];
-    return perms.includes(moduleKey);
+  function hasPermission(moduleKey, action = 'view') {
+    if (typeof Permissions !== 'undefined') {
+      return Permissions.can(moduleKey, action);
+    }
+    return false;
   }
 
   function getDefaultModule() {
     const user = getCurrentUser();
-    if (!user) return 'dashboard';
+    if (!user) return 'selfservice';
     if (user.role === 'Employee') return 'selfservice';
     return 'dashboard';
   }
@@ -138,7 +148,6 @@ const Auth = (() => {
 
   return {
     DEMO_USERS,
-    ROLE_PERMISSIONS,
     login,
     logout,
     getCurrentUser,

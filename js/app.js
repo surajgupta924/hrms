@@ -68,7 +68,14 @@ const App = (() => {
     setupEventListeners();
     NotificationsModule.refreshBadge();
 
-    const defaultMod = Auth.getDefaultModule();
+    // Hide settings in user dropdown if unauthorized
+    const settingsMenuItem = document.querySelector('#userDropdown .dropdown-item[onclick*="settings"]');
+    if (settingsMenuItem && !Permissions.can('settings', 'view')) {
+      settingsMenuItem.style.display = 'none';
+    }
+
+    const hashMod = window.location.hash.replace('#', '');
+    const defaultMod = hashMod && MODULE_HANDLERS[hashMod] ? hashMod : Auth.getDefaultModule();
     navigate(defaultMod);
   }
 
@@ -98,13 +105,31 @@ const App = (() => {
   }
 
   function navigate(moduleKey) {
-    if (!Auth.hasPermission(moduleKey)) {
-      toast('Access denied for your current role.', 'error');
+    currentModule = moduleKey;
+    destroyCharts();
+
+    if (!Permissions.can(moduleKey, 'view')) {
+      document.getElementById('topbarTitle').textContent = 'Access Denied';
+      document.getElementById('topbarSubtitle').textContent = 'Unauthorized Module Access';
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('mainContent').innerHTML = `
+        <div class="card" style="max-width: 560px; margin: 48px auto; text-align: center; padding: 40px 28px;">
+          <div style="width:64px; height:64px; border-radius:50%; background:var(--danger-bg); color:var(--danger); display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 16px;">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 style="margin-bottom:8px;">Access Denied</h2>
+          <p class="text-muted mb-4">Your current role (<strong>${Auth.getCurrentUser()?.role}</strong>) does not have permission to access the <strong>${moduleKey}</strong> module.</p>
+          <button class="btn btn-primary" onclick="App.navigate('${Auth.getDefaultModule()}')">
+            <i class="fa-solid fa-arrow-left"></i> Return to Authorized Workspace
+          </button>
+        </div>
+      `;
       return;
     }
 
-    currentModule = moduleKey;
-    destroyCharts();
+    if (window.location.hash !== '#' + moduleKey) {
+      history.replaceState(null, '', '#' + moduleKey);
+    }
 
     const meta = NAV_ITEMS.find(i => i.key === moduleKey);
     if (meta) {
@@ -160,6 +185,13 @@ const App = (() => {
     document.addEventListener('click', () => {
       userDrop.classList.remove('show');
       notifDrop.classList.remove('show');
+    });
+
+    window.addEventListener('hashchange', () => {
+      const mod = window.location.hash.replace('#', '');
+      if (mod && MODULE_HANDLERS[mod]) {
+        navigate(mod);
+      }
     });
   }
 

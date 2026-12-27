@@ -2,12 +2,15 @@ const DocumentsModule = (() => {
   let search = '';
 
   function render() {
-    const res = Storage.query('documents', {
-      search,
-      searchFields: ['title', 'category', 'empName', 'fileName'],
-      page: 1,
-      pageSize: 50
-    });
+    if (!Permissions.guard('documents', 'view')) return;
+    const canCreate = Permissions.can('documents', 'create');
+    const canDelete = Permissions.can('documents', 'delete');
+    let scoped = Permissions.filterRecords('documents', Storage.getAll('documents'));
+    if (search) {
+      const q = search.toLowerCase();
+      scoped = scoped.filter(d => ['title', 'category', 'empName', 'fileName'].some(f => String(d[f] || '').toLowerCase().includes(q)));
+    }
+    const res = { items: scoped };
 
     const html = `
       <div class="module-header">
@@ -44,7 +47,7 @@ const DocumentsModule = (() => {
                   <td class="text-sm text-muted">${d.fileName}</td>
                   <td>${d.uploadDate}</td>
                   <td>
-                    <button class="btn-icon delete" onclick="DocumentsModule.remove('${d.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                    ${canDelete ? `<button class="btn-icon delete" onclick="DocumentsModule.remove('${d.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                   </td>
                 </tr>
               `).join('')}
@@ -94,6 +97,7 @@ const DocumentsModule = (() => {
   }
 
   function remove(id) {
+    if (!Permissions.guard('documents', 'delete')) return;
     App.confirmDialog('Delete Document', 'Delete this document?', () => {
       Storage.remove('documents', id);
       App.toast('Document deleted', 'warning');

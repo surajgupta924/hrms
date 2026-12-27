@@ -2,18 +2,24 @@ const LeaveModule = (() => {
   let state = { search: '', status: 'All', page: 1, pageSize: 10 };
 
   function render() {
-    const res = Storage.query('leaves', {
-      search: state.search,
-      searchFields: ['empName', 'leaveType', 'department'],
-      filters: { status: state.status },
-      sortBy: 'startDate',
-      sortDir: 'desc',
-      page: state.page,
-      pageSize: state.pageSize
-    });
+    if (!Permissions.guard('leave', 'view')) return;
+    const canApprove = Permissions.can('leave', 'approve');
+    const canDelete = Permissions.can('leave', 'delete');
+    const canCreate = Permissions.can('leave', 'create');
 
-    const user = Auth.getCurrentUser();
-    const canApprove = ['Admin', 'HR Manager', 'Manager'].includes(user.role);
+    let scoped = Permissions.filterRecords('leave', Storage.getAll('leaves'));
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      scoped = scoped.filter(l => ['empName', 'leaveType', 'department'].some(f => String(l[f] || '').toLowerCase().includes(q)));
+    }
+    if (state.status !== 'All') scoped = scoped.filter(l => l.status === state.status);
+    scoped.sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)));
+
+    const total = scoped.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    const safePage = Math.min(Math.max(1, state.page), totalPages);
+    const start = (safePage - 1) * state.pageSize;
+    const res = { items: scoped.slice(start, start + state.pageSize), total, page: safePage, pageSize: state.pageSize };
 
     const html = `
       <div class="module-header">
@@ -70,7 +76,7 @@ const LeaveModule = (() => {
                         <button class="btn btn-sm btn-success" onclick="LeaveModule.updateStatus('${l.id}', 'Approved')">Approve</button>
                         <button class="btn btn-sm btn-danger" onclick="LeaveModule.updateStatus('${l.id}', 'Rejected')">Reject</button>
                       ` : ''}
-                      <button class="btn-icon delete" onclick="LeaveModule.remove('${l.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                      ${canDelete ? `<button class="btn-icon delete" onclick="LeaveModule.remove('${l.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -164,6 +170,7 @@ const LeaveModule = (() => {
   }
 
   function updateStatus(id, status) {
+    if (!Permissions.guard('leave', status === 'Approved' ? 'approve' : 'reject')) return;
     const l = Storage.update('leaves', id, { status });
     Storage.addLog(`Leave ${status}`, `${l.empName}'s leave (${id}) was ${status.toLowerCase()}`);
     Storage.addNotification(`Leave ${status}`, `${l.empName}'s ${l.leaveType} has been ${status.toLowerCase()}.`, status === 'Approved' ? 'success' : 'error');
@@ -172,6 +179,7 @@ const LeaveModule = (() => {
   }
 
   function remove(id) {
+    if (!Permissions.guard('leave', 'delete')) return;
     App.confirmDialog('Delete Leave Request', 'Delete this leave request?', () => {
       Storage.remove('leaves', id);
       App.toast('Leave request deleted', 'warning');

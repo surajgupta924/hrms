@@ -2,17 +2,28 @@ const EmployeesModule = (() => {
   let state = { search: '', department: 'All', designation: 'All', status: 'All', sortBy: 'id', sortDir: 'asc', page: 1, pageSize: 10 };
 
   function render() {
+    if (!Permissions.guard('employees', 'view')) return;
     const depts = Storage.getAll('departments');
     const desigs = Storage.getAll('designations');
-    const res = Storage.query('employees', {
-      search: state.search,
-      searchFields: ['id', 'fullName', 'email', 'department', 'designation'],
-      filters: { department: state.department, designation: state.designation, status: state.status },
-      sortBy: state.sortBy,
-      sortDir: state.sortDir,
-      page: state.page,
-      pageSize: state.pageSize
-    });
+    const canCreate = Permissions.can('employees', 'create');
+    const canEdit = Permissions.can('employees', 'edit');
+    const canDelete = Permissions.can('employees', 'delete');
+
+    // Apply record-level scoping before pagination
+    let scoped = Permissions.filterRecords('employees', Storage.getAll('employees'));
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      scoped = scoped.filter(e => ['id', 'fullName', 'email', 'department', 'designation'].some(f => String(e[f] || '').toLowerCase().includes(q)));
+    }
+    if (state.department !== 'All') scoped = scoped.filter(e => e.department === state.department);
+    if (state.designation !== 'All') scoped = scoped.filter(e => e.designation === state.designation);
+    if (state.status !== 'All') scoped = scoped.filter(e => e.status === state.status);
+
+    const total = scoped.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    const safePage = Math.min(Math.max(1, state.page), totalPages);
+    const start = (safePage - 1) * state.pageSize;
+    const res = { items: scoped.slice(start, start + state.pageSize), total, page: safePage, pageSize: state.pageSize };
 
     const html = `
       <div class="module-header">
@@ -21,9 +32,9 @@ const EmployeesModule = (() => {
           <p>Manage ${res.total} employees across ${depts.length} departments</p>
         </div>
         <div class="module-header-actions">
-          <button class="btn btn-primary" onclick="EmployeesModule.openForm()">
+          ${canCreate ? `<button class="btn btn-primary" onclick="EmployeesModule.openForm()">
             <i class="fa-solid fa-user-plus"></i> Add Employee
-          </button>
+          </button>` : ''}
         </div>
       </div>
 
@@ -82,8 +93,8 @@ const EmployeesModule = (() => {
                   <td>
                     <div class="flex gap-2">
                       <button class="btn-icon" title="View Profile" onclick="EmployeesModule.viewProfile('${e.id}')"><i class="fa-regular fa-eye"></i></button>
-                      <button class="btn-icon" title="Edit" onclick="EmployeesModule.openForm('${e.id}')"><i class="fa-regular fa-pen-to-square"></i></button>
-                      <button class="btn-icon delete" title="Delete" onclick="EmployeesModule.remove('${e.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                      ${canEdit ? `<button class="btn-icon" title="Edit" onclick="EmployeesModule.openForm('${e.id}')"><i class="fa-regular fa-pen-to-square"></i></button>` : ''}
+                      ${canDelete ? `<button class="btn-icon delete" title="Delete" onclick="EmployeesModule.remove('${e.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -112,6 +123,7 @@ const EmployeesModule = (() => {
   function onPage(p) { state.page = p; render(); }
 
   function openForm(id = null) {
+    if (!Permissions.guard('employees', id ? 'edit' : 'create')) return;
     const emp = id ? Storage.getById('employees', id) : null;
     const depts = Storage.getAll('departments');
     const desigs = Storage.getAll('designations');
@@ -193,6 +205,7 @@ const EmployeesModule = (() => {
   }
 
   function save(id) {
+    if (!Permissions.guard('employees', id ? 'edit' : 'create')) return;
     const fullName = document.getElementById('efName').value.trim();
     const email = document.getElementById('efEmail').value.trim();
     if (!fullName || !email) {
@@ -231,6 +244,7 @@ const EmployeesModule = (() => {
   }
 
   function remove(id) {
+    if (!Permissions.guard('employees', 'delete')) return;
     const emp = Storage.getById('employees', id);
     App.confirmDialog('Delete Employee', `Are you sure you want to delete ${emp?.fullName || id}?`, () => {
       Storage.remove('employees', id);

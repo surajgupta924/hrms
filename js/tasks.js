@@ -1,6 +1,10 @@
 const TasksModule = (() => {
   function render() {
-    const tasks = Storage.getAll('tasks');
+    if (!Permissions.guard('tasks', 'view')) return;
+    const tasks = Permissions.filterRecords('tasks', Storage.getAll('tasks'), { empIdField: 'assigneeId' });
+    const canCreate = Permissions.can('tasks', 'create');
+    const canEdit = Permissions.can('tasks', 'edit');
+    const canDelete = Permissions.can('tasks', 'delete');
     const statuses = ['To Do', 'In Progress', 'Review', 'Completed'];
 
     const html = `
@@ -10,9 +14,9 @@ const TasksModule = (() => {
           <p>Kanban task board for employee assignments and deadlines</p>
         </div>
         <div class="module-header-actions">
-          <button class="btn btn-primary" onclick="TasksModule.openForm()">
+          ${canCreate ? `<button class="btn btn-primary" onclick="TasksModule.openForm()">
             <i class="fa-solid fa-plus"></i> Create Task
-          </button>
+          </button>` : ''}
         </div>
       </div>
 
@@ -29,7 +33,7 @@ const TasksModule = (() => {
                 <div class="kanban-card">
                   <div class="flex justify-between items-center mb-2">
                     <span class="badge ${t.priority === 'Urgent' || t.priority === 'High' ? 'badge-danger' : 'badge-info'}">${t.priority}</span>
-                    <button class="btn-icon delete" style="width:24px;height:24px;" onclick="TasksModule.remove('${t.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                    ${canDelete ? `<button class="btn-icon delete" style="width:24px;height:24px;" onclick="TasksModule.remove('${t.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                   </div>
                   <div class="font-semibold">${t.title}</div>
                   <div class="text-sm text-muted mt-2"><i class="fa-regular fa-user"></i> ${t.assigneeName}</div>

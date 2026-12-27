@@ -1,11 +1,13 @@
 const DashboardModule = (() => {
   function render() {
-    const employees = Storage.getAll('employees');
+    if (!Permissions.guard('dashboard', 'view')) return;
+
+    const employees = Permissions.filterRecords('employees', Storage.getAll('employees'));
     const departments = Storage.getAll('departments');
-    const attendance = Storage.getAll('attendance');
-    const leaves = Storage.getAll('leaves');
-    const payroll = Storage.getAll('payroll');
-    const jobs = Storage.getAll('jobs');
+    const attendance = Permissions.filterRecords('attendance', Storage.getAll('attendance'));
+    const leaves = Permissions.filterRecords('leave', Storage.getAll('leaves'));
+    const payroll = Permissions.can('payroll', 'view') ? Storage.getAll('payroll') : [];
+    const jobs = Permissions.can('recruitment', 'view') ? Storage.getAll('jobs') : [];
     const logs = Storage.getAll('logs');
     const events = Storage.getAll('events');
     const announcements = Storage.getAll('announcements');
@@ -18,6 +20,13 @@ const DashboardModule = (() => {
     const pendingLeaves = leaves.filter(l => l.status === 'Pending').length;
     const monthlyPayroll = payroll.reduce((sum, p) => sum + (Number(p.net) || 0), 0);
     const openJobs = jobs.filter(j => j.status === 'Open').length;
+
+    const canPayroll = Permissions.can('payroll', 'view');
+    const canRecruit = Permissions.can('recruitment', 'view');
+    const canCreateEmp = Permissions.can('employees', 'create');
+    const canCreateLeave = Permissions.can('leave', 'create');
+    const canCreatePayroll = Permissions.can('payroll', 'create');
+    const canCreateJob = Permissions.can('recruitment', 'create');
 
     const currentMonth = new Date().getMonth();
     const birthdays = employees.filter(e => e.dob && new Date(e.dob).getMonth() === currentMonth).slice(0, 4);
@@ -49,6 +58,7 @@ const DashboardModule = (() => {
           </div>
           <div class="kpi-icon orange"><i class="fa-solid fa-calendar-clock"></i></div>
         </div>
+        ${canPayroll ? `
         <div class="kpi-card">
           <div class="kpi-info">
             <h3>Monthly Payroll</h3>
@@ -56,7 +66,8 @@ const DashboardModule = (() => {
             <div class="kpi-sub">${payroll.length} records processed</div>
           </div>
           <div class="kpi-icon blue"><i class="fa-solid fa-money-bill-wave"></i></div>
-        </div>
+        </div>` : ''}
+        ${canRecruit ? `
         <div class="kpi-card">
           <div class="kpi-info">
             <h3>Open Positions</h3>
@@ -64,7 +75,7 @@ const DashboardModule = (() => {
             <div class="kpi-sub">${Storage.getAll('candidates').length} active candidates</div>
           </div>
           <div class="kpi-icon teal"><i class="fa-solid fa-briefcase"></i></div>
-        </div>
+        </div>` : ''}
       </div>
 
       <div class="charts-grid">
@@ -100,18 +111,11 @@ const DashboardModule = (() => {
             <h3><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Quick Actions</h3>
           </div>
           <div class="quick-actions-grid">
-            <button class="quick-action-btn" onclick="App.navigate('employees')">
-              <i class="fa-solid fa-user-plus"></i> Add Employee
-            </button>
-            <button class="quick-action-btn" onclick="App.navigate('leave')">
-              <i class="fa-solid fa-calendar-plus"></i> Leave Requests
-            </button>
-            <button class="quick-action-btn" onclick="App.navigate('payroll')">
-              <i class="fa-solid fa-file-invoice-dollar"></i> Run Payroll
-            </button>
-            <button class="quick-action-btn" onclick="App.navigate('recruitment')">
-              <i class="fa-solid fa-briefcase"></i> Post Job
-            </button>
+            ${canCreateEmp ? `<button class="quick-action-btn" onclick="App.navigate('employees')"><i class="fa-solid fa-user-plus"></i> Add Employee</button>` : ''}
+            ${canCreateLeave ? `<button class="quick-action-btn" onclick="App.navigate('leave')"><i class="fa-solid fa-calendar-plus"></i> Leave Requests</button>` : ''}
+            ${canCreatePayroll ? `<button class="quick-action-btn" onclick="App.navigate('payroll')"><i class="fa-solid fa-file-invoice-dollar"></i> Run Payroll</button>` : ''}
+            ${canCreateJob ? `<button class="quick-action-btn" onclick="App.navigate('recruitment')"><i class="fa-solid fa-briefcase"></i> Post Job</button>` : ''}
+            <button class="quick-action-btn" onclick="App.navigate('selfservice')"><i class="fa-solid fa-user-check"></i> Self-Service</button>
           </div>
         </div>
 

@@ -2,18 +2,27 @@ const ReportsModule = (() => {
   let selectedReport = 'employees';
 
   function render() {
-    const data = Storage.getAll(selectedReport);
-    const reportTypes = [
-      { key: 'employees', label: 'Employee Directory Report' },
-      { key: 'departments', label: 'Department Report' },
-      { key: 'attendance', label: 'Attendance Report' },
-      { key: 'leaves', label: 'Leave Report' },
-      { key: 'payroll', label: 'Payroll Report' },
-      { key: 'jobs', label: 'Recruitment Report' },
-      { key: 'performance', label: 'Performance Report' },
-      { key: 'expenses', label: 'Expense Report' },
-      { key: 'assets', label: 'Asset Report' }
+    if (!Permissions.guard('reports', 'view')) return;
+    const scope = Permissions.getScope('reports');
+    const allReportTypes = [
+      { key: 'employees', label: 'Employee Directory Report', perm: 'employees' },
+      { key: 'departments', label: 'Department Report', perm: 'departments' },
+      { key: 'attendance', label: 'Attendance Report', perm: 'attendance' },
+      { key: 'leaves', label: 'Leave Report', perm: 'leave' },
+      { key: 'payroll', label: 'Payroll Report', perm: 'payroll' },
+      { key: 'jobs', label: 'Recruitment Report', perm: 'recruitment' },
+      { key: 'performance', label: 'Performance Report', perm: 'performance' },
+      { key: 'expenses', label: 'Expense Report', perm: 'expenses' },
+      { key: 'assets', label: 'Asset Report', perm: 'assets' }
     ];
+    const reportTypes = allReportTypes.filter(r => Permissions.can(r.perm, 'view'));
+    if (reportTypes.length && !reportTypes.some(r => r.key === selectedReport)) {
+      selectedReport = reportTypes[0].key;
+    }
+    const data = Permissions.filterRecords(
+      reportTypes.find(r => r.key === selectedReport)?.perm || 'employees',
+      Storage.getAll(selectedReport)
+    );
 
     const headers = data.length ? Object.keys(data[0]).slice(0, 6) : [];
 

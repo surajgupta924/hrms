@@ -1,5 +1,8 @@
 const AnnouncementsModule = (() => {
   function render() {
+    if (!Permissions.guard('announcements', 'view')) return;
+    const canCreate = Permissions.can('announcements', 'create');
+    const canDelete = Permissions.can('announcements', 'delete');
     const anns = Storage.getAll('announcements');
     const events = Storage.getAll('events');
     const html = `
@@ -9,9 +12,9 @@ const AnnouncementsModule = (() => {
           <p>Company-wide news, holidays, and upcoming milestones</p>
         </div>
         <div class="module-header-actions">
-          <button class="btn btn-primary" onclick="AnnouncementsModule.openForm()">
+          ${canCreate ? `<button class="btn btn-primary" onclick="AnnouncementsModule.openForm()">
             <i class="fa-solid fa-bullhorn"></i> New Announcement
-          </button>
+          </button>` : ''}
         </div>
       </div>
 
@@ -23,7 +26,7 @@ const AnnouncementsModule = (() => {
               <div class="widget-list-item mb-3" style="flex-direction:column; align-items:flex-start;">
                 <div class="flex justify-between w-full">
                   <span class="font-bold">${a.title}</span>
-                  <button class="btn-icon delete" onclick="AnnouncementsModule.remove('${a.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                  ${canDelete ? `<button class="btn-icon delete" onclick="AnnouncementsModule.remove('${a.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                 </div>
                 <p class="text-sm text-muted mt-2">${a.content}</p>
                 <div class="text-sm text-muted mt-2">Posted by ${a.author} on ${a.date}</div>
@@ -52,6 +55,7 @@ const AnnouncementsModule = (() => {
   }
 
   function openForm() {
+    if (!Permissions.guard('announcements', 'create')) return;
     App.openModal({
       title: 'Publish Announcement',
       bodyHtml: `
@@ -78,6 +82,7 @@ const AnnouncementsModule = (() => {
   }
 
   function remove(id) {
+    if (!Permissions.guard('announcements', 'delete')) return;
     Storage.remove('announcements', id);
     App.toast('Announcement removed', 'warning');
     render();

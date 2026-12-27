@@ -2,16 +2,25 @@ const AttendanceModule = (() => {
   let state = { search: '', status: 'All', page: 1, pageSize: 10 };
 
   function render() {
+    if (!Permissions.guard('attendance', 'view')) return;
     const user = Auth.getCurrentUser();
-    const res = Storage.query('attendance', {
-      search: state.search,
-      searchFields: ['empId', 'empName', 'department', 'date'],
-      filters: { status: state.status },
-      sortBy: 'date',
-      sortDir: 'desc',
-      page: state.page,
-      pageSize: state.pageSize
-    });
+    const canCreate = Permissions.can('attendance', 'create');
+    const canEdit = Permissions.can('attendance', 'edit');
+    const canDelete = Permissions.can('attendance', 'delete');
+
+    let scoped = Permissions.filterRecords('attendance', Storage.getAll('attendance'));
+    if (state.search) {
+      const q = state.search.toLowerCase();
+      scoped = scoped.filter(a => ['empId', 'empName', 'department', 'date'].some(f => String(a[f] || '').toLowerCase().includes(q)));
+    }
+    if (state.status !== 'All') scoped = scoped.filter(a => a.status === state.status);
+    scoped.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+    const total = scoped.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    const safePage = Math.min(Math.max(1, state.page), totalPages);
+    const start = (safePage - 1) * state.pageSize;
+    const res = { items: scoped.slice(start, start + state.pageSize), total, page: safePage, pageSize: state.pageSize };
 
     const html = `
       <div class="module-header">
@@ -26,9 +35,9 @@ const AttendanceModule = (() => {
           <button class="btn btn-warning" onclick="AttendanceModule.quickCheckOut('${user.empId}')">
             <i class="fa-solid fa-right-from-bracket"></i> Check Out Now
           </button>
-          <button class="btn btn-primary" onclick="AttendanceModule.openForm()">
+          ${canCreate ? `<button class="btn btn-primary" onclick="AttendanceModule.openForm()">
             <i class="fa-solid fa-plus"></i> Mark Attendance
-          </button>
+          </button>` : ''}
         </div>
       </div>
 
@@ -72,8 +81,8 @@ const AttendanceModule = (() => {
                   <td>${attBadge(a.status)}</td>
                   <td>
                     <div class="flex gap-2">
-                      <button class="btn-icon" onclick="AttendanceModule.openForm('${a.id}')"><i class="fa-regular fa-pen-to-square"></i></button>
-                      <button class="btn-icon delete" onclick="AttendanceModule.remove('${a.id}')"><i class="fa-regular fa-trash-can"></i></button>
+                      ${canEdit ? `<button class="btn-icon" onclick="AttendanceModule.openForm('${a.id}')"><i class="fa-regular fa-pen-to-square"></i></button>` : ''}
+                      ${canDelete ? `<button class="btn-icon delete" onclick="AttendanceModule.remove('${a.id}')"><i class="fa-regular fa-trash-can"></i></button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -127,6 +136,7 @@ const AttendanceModule = (() => {
   function onPage(p) { state.page = p; render(); }
 
   function openForm(id = null) {
+    if (!Permissions.guard('attendance', id ? 'edit' : 'create')) return;
     const a = id ? Storage.getById('attendance', id) : null;
     const emps = Storage.getAll('employees');
     App.openModal({
@@ -171,6 +181,7 @@ const AttendanceModule = (() => {
   }
 
   function save(id) {
+    if (!Permissions.guard('attendance', id ? 'edit' : 'create')) return;
     const empId = document.getElementById('afEmp').value;
     const emp = Storage.getById('employees', empId);
     const payload = {
